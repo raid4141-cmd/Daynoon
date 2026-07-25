@@ -9,13 +9,19 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Cairo', {
+                    weights: [400, 500, 600, 700],
+                    optimizedFallbacks: false,
                 }),
             ],
         }),
         tailwindcss(),
     ],
+    build: {
+        cssMinify: true,
+        sourcemap: false,
+        target: 'es2020',
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

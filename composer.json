@@ -1,9 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "sharing/sharing",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Sharing (المشترك) — Arabic installment management system.",
+    "keywords": ["sharing", "installments", "arabic", "laravel"],
+    "homepage": "https://github.com/YOUR_USERNAME/Sharing",
+    "support": {
+        "issues": "https://github.com/YOUR_USERNAME/Sharing/issues",
+        "source": "https://github.com/YOUR_USERNAME/Sharing"
+    },
     "license": "MIT",
     "require": {
         "php": "^8.3",
@@ -24,7 +29,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "app/Support/branding.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -37,6 +45,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
+            "@php artisan icons:generate",
             "npm install --ignore-scripts",
             "npm run build"
         ],
@@ -46,7 +55,17 @@
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan route:clear --ansi @no_additional_args",
             "@php artisan test"
+        ],
+        "optimize": [
+            "@php artisan config:cache --ansi",
+            "@php artisan route:cache --ansi",
+            "@php artisan view:cache --ansi",
+            "@php artisan event:cache --ansi"
+        ],
+        "optimize-clear": [
+            "@php artisan optimize:clear --ansi"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

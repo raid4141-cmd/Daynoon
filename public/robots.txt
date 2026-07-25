@@ -1,2 +1,5 @@
 User-agent: *
 Disallow:
+
+# Sitemap (optional — add when public marketing pages exist)
+# Sitemap: https://your-domain.com/sitemap.xml
