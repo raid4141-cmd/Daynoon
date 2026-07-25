@@ -9,6 +9,7 @@ use App\Models\Contract;
 use App\Models\Customer;
 use App\Services\ActivityLogger;
 use App\Services\InstallmentGenerator;
+use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -18,9 +19,13 @@ class ContractController extends Controller
 {
     public function index(Request $request): View
     {
-        $contracts = Contract::search($request->q)
-            ->with('customer')
-            ->latest()
+        $query = Contract::search($request->q)->with('customer');
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $contracts = ListQuery::sort($query, $request, ['contract_number', 'total_amount', 'created_at', 'remaining', 'paid_amount'])
             ->paginate(15)
             ->withQueryString();
 

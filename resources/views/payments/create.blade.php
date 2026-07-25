@@ -3,15 +3,15 @@
 @section('title', 'تسجيل دفعة')
 
 @section('content')
-<div class="mb-6"><h1 class="text-2xl font-bold">تسجيل دفعة جديدة</h1></div>
+<x-page-header title="تسجيل دفعة جديدة" subtitle="أدخل تفاصيل الدفعة واربطها بالعقد المناسب" />
 
-<div class="card max-w-2xl">
+<div class="card max-w-2xl animate-fade-in">
     <form method="POST" action="{{ route('payments.store') }}" class="space-y-4">
         @csrf
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <label for="contract_id" class="form-label">العقد *</label>
-                <select name="contract_id" id="contract_id" class="form-input" required onchange="window.location='{{ route('payments.create') }}?contract_id='+this.value">
+                <select name="contract_id" id="contract_id" class="form-input" required>
                     <option value="">اختر العقد</option>
                     @foreach ($contracts as $contract)
                         <option value="{{ $contract->id }}" data-customer-id="{{ $contract->customer_id }}"
@@ -65,7 +65,7 @@
                 <textarea name="notes" id="notes" rows="2" class="form-input">{{ old('notes') }}</textarea>
             </div>
         </div>
-        <div class="flex gap-2 pt-4">
+        <div class="flex gap-2 border-t border-gray-100 pt-6 dark:border-gray-700/80">
             <button type="submit" class="btn-primary">تسجيل الدفعة</button>
             <a href="{{ route('payments.index') }}" class="btn-secondary">إلغاء</a>
         </div>

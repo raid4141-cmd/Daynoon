@@ -2,59 +2,69 @@
 
 @section('title', 'العملاء')
 
+@section('fab')
+    <a href="{{ route('customers.create') }}" class="fab" title="إضافة عميل" aria-label="إضافة عميل">
+        <svg class="mx-auto h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    </a>
+@endsection
+
 @section('content')
-<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-        <h1 class="text-2xl font-bold">العملاء</h1>
-        <p class="text-sm text-gray-500">إدارة بيانات العملاء</p>
-    </div>
-    <a href="{{ route('customers.create') }}" class="btn-primary">إضافة عميل</a>
-</div>
+<x-page-header title="العملاء" subtitle="إدارة بيانات العملاء ومتابعة حساباتهم">
+    <x-slot:actions>
+        <a href="{{ route('customers.create') }}" class="btn-primary">إضافة عميل</a>
+    </x-slot:actions>
+</x-page-header>
 
-<form method="GET" class="mb-4">
-    <div class="flex gap-2">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="بحث بالاسم، الهاتف، الهوية..." class="form-input max-w-md">
-        <button type="submit" class="btn-secondary">بحث</button>
-    </div>
-</form>
+<x-list-toolbar :filterKeys="['q', 'active', 'sort', 'dir']" results="{{ $customers->total() }} نتيجة">
+    <x-slot:filters>
+        <div>
+            <label class="form-label">الحالة</label>
+            <select name="active" class="form-input">
+                <option value="">الكل</option>
+                <option value="1" @selected(request('active') === '1')>نشط</option>
+                <option value="0" @selected(request('active') === '0')>غير نشط</option>
+            </select>
+        </div>
+    </x-slot:filters>
+</x-list-toolbar>
 
-<div class="card overflow-x-auto p-0">
-    <table class="w-full text-sm">
-        <thead class="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-900/50">
-            <tr>
-                <th class="px-4 py-3 text-right font-medium">الاسم</th>
-                <th class="px-4 py-3 text-right font-medium">الهاتف</th>
-                <th class="px-4 py-3 text-right font-medium">العقود</th>
-                <th class="px-4 py-3 text-right font-medium">الحالة</th>
-                <th class="px-4 py-3 text-right font-medium">إجراءات</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-            @forelse ($customers as $customer)
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                    <td class="px-4 py-3">
-                        <a href="{{ route('customers.show', $customer) }}" class="font-medium hover:text-primary-600">{{ $customer->name }}</a>
-                    </td>
-                    <td class="px-4 py-3">
-                        <x-whatsapp-link :phone="$customer->phone" :url="$customer->whatsappUrl()" />
-                    </td>
-                    <td class="px-4 py-3">{{ $customer->contracts_count }}</td>
-                    <td class="px-4 py-3">
-                        <x-status-badge :color="$customer->is_active ? 'green' : 'gray'">{{ $customer->is_active ? 'نشط' : 'غير نشط' }}</x-status-badge>
-                    </td>
-                    <td class="px-4 py-3">
-                        <div class="flex gap-2">
-                            <a href="{{ route('customers.edit', $customer) }}" class="text-primary-600 hover:underline">تعديل</a>
-                            <a href="{{ route('contracts.create', ['customer_id' => $customer->id]) }}" class="text-green-600 hover:underline">عقد</a>
-                        </div>
-                    </td>
+<div class="data-table-wrap">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead class="data-table-head">
+                <tr>
+                    <x-sort-th column="name" label="الاسم" />
+                    <x-sort-th column="phone" label="الهاتف" />
+                    <x-sort-th column="contracts_count" label="العقود" />
+                    <th class="data-table-th">الحالة</th>
+                    <th class="data-table-th">إجراءات</th>
                 </tr>
-            @empty
-                <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">لا يوجد عملاء</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody class="divide-y divide-ink-100/80 dark:divide-white/[0.04]">
+                @forelse ($customers as $customer)
+                    <tr class="data-table-row">
+                        <td class="data-table-td"><a href="{{ route('customers.show', $customer) }}" class="link-primary">{{ $customer->name }}</a></td>
+                        <td class="data-table-td"><x-whatsapp-link :phone="$customer->phone" :url="$customer->whatsappUrl()" /></td>
+                        <td class="data-table-td font-semibold">{{ $customer->contracts_count }}</td>
+                        <td class="data-table-td"><x-status-badge :color="$customer->is_active ? 'green' : 'gray'">{{ $customer->is_active ? 'نشط' : 'غير نشط' }}</x-status-badge></td>
+                        <td class="data-table-td">
+                            <div class="flex gap-3">
+                                <a href="{{ route('customers.edit', $customer) }}" class="link-primary text-sm">تعديل</a>
+                                <a href="{{ route('contracts.create', ['customer_id' => $customer->id]) }}" class="text-sm font-semibold text-mint-600">عقد</a>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5">
+                        <x-empty-state title="لا يوجد عملاء" message="ابدأ بإضافة أول عميل لتسجيل العقود والأقساط.">
+                            <x-slot:action><a href="{{ route('customers.create') }}" class="btn-primary">إضافة عميل</a></x-slot:action>
+                        </x-empty-state>
+                    </td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 
-<div class="mt-4">{{ $customers->links() }}</div>
+<div class="mt-8">{{ $customers->links() }}</div>
 @endsection

@@ -24,10 +24,10 @@
         <textarea name="notes" id="notes" rows="2" class="form-input">{{ old('notes', $customer->notes ?? '') }}</textarea>
     </div>
     <div>
-        <label class="flex items-center gap-2">
+        <label class="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-surface-900/50">
             <input type="hidden" name="is_active" value="0">
-            <input type="checkbox" name="is_active" value="1" {{ old('is_active', $customer->is_active ?? true) ? 'checked' : '' }} class="rounded border-gray-300">
-            <span class="text-sm">عميل نشط</span>
+            <input type="checkbox" name="is_active" value="1" {{ old('is_active', $customer->is_active ?? true) ? 'checked' : '' }} class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+            <span class="text-sm font-semibold">عميل نشط</span>
         </label>
     </div>
 </div>

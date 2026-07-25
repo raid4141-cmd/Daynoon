@@ -1,3 +1,7 @@
-<span {{ $attributes->merge(['class' => 'font-medium tabular-nums']) }}>
-    {{ number_format((float) $amount, 2) }} {{ $appSettings['currency'] ?? 'ر.س' }}
-</span>
+@props(['amount', 'currency' => null])
+
+@php
+    $currency = $currency ?? ($appSettings['currency'] ?? 'ر.س');
+@endphp
+
+<span {{ $attributes->merge(['class' => 'tabular-nums']) }}>{{ number_format((float) $amount, 2) }} {{ $currency }}</span>

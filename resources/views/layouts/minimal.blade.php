@@ -1,57 +1,23 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="application-name" content="{{ config('branding.name.ar') }}">
-    <meta name="theme-color" content="{{ config('pwa.theme_color') }}">
+    <meta name="theme-color" content="#7c3aed">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <title>@yield('title') — {{ brand_title() }}</title>
-    <style>
-        *, *::before, *::after { box-sizing: border-box; }
-        html, body { height: 100%; margin: 0; }
-        body {
-            display: flex; min-height: 100%; flex-direction: column; align-items: center; justify-content: center;
-            padding: 1.5rem;
-            padding-top: calc(1.5rem + env(safe-area-inset-top));
-            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            text-align: center; background: #f9fafb; color: #111827;
-            -webkit-font-smoothing: antialiased;
-        }
-        .brand { margin-bottom: 1.5rem; }
-        .brand img { border-radius: 1rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
-        .brand h2 { margin: 0.75rem 0 0; font-size: 1.125rem; font-weight: 700; color: #2563eb; }
-        .brand p { margin: 0.25rem 0 0; font-size: 0.875rem; color: #6b7280; }
-        h1 { margin: 0; font-size: 1.75rem; font-weight: 700; }
-        .message { margin: 0.75rem 0 0; max-width: 28rem; font-size: 0.9375rem; color: #6b7280; line-height: 1.6; }
-        .actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-        a, button {
-            display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
-            padding: 0.625rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500;
-            text-decoration: none; cursor: pointer;
-        }
-        .btn-primary { border: 0; color: #fff; background: #2563eb; }
-        .btn-secondary { color: #374151; background: #e5e7eb; }
-        @media (prefers-color-scheme: dark) {
-            body { background: #111827; color: #f3f4f6; }
-            .brand p, .message { color: #9ca3af; }
-            .btn-secondary { color: #e5e7eb; background: #374151; }
-        }
-    </style>
+    @vite(['resources/css/app.css'])
 </head>
-<body>
-    <div class="brand">
-        <img src="{{ asset('icons/icon-192.png') }}" alt="" width="72" height="72">
-        <h2>{{ config('branding.name.ar') }}</h2>
-        <p>{{ config('branding.name.en') }}</p>
+<body class="app-shell flex min-h-full items-center justify-center p-6 text-center">
+    <div class="mesh-bg" aria-hidden="true">
+        <div class="mesh-orb right-0 top-0 h-96 w-96 bg-brand-500/15"></div>
     </div>
-
-    <h1>@yield('heading')</h1>
-    <p class="message">@yield('message')</p>
-
-    <div class="actions">
-        @yield('actions')
+    <div class="relative animate-scale-in max-w-md">
+        <img src="{{ asset('icons/icon-192.png') }}" alt="" width="64" height="64" class="mx-auto mb-6 rounded-2xl shadow-lg">
+        <h1 class="page-title">@yield('heading')</h1>
+        <p class="page-subtitle mx-auto mt-4">@yield('message')</p>
+        <div class="mt-10 flex flex-wrap justify-center gap-3">@yield('actions')</div>
     </div>
 </body>
 </html>

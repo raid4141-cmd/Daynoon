@@ -10,9 +10,9 @@ return [
 
     'cache_version' => env('PWA_CACHE_VERSION', '1'),
 
-    'theme_color' => '#2563eb',
+    'theme_color' => '#7c3aed',
 
-    'background_color' => '#f9fafb',
+    'background_color' => '#f8fafc',
 
     'display' => 'standalone',
 

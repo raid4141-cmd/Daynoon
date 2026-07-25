@@ -3,61 +3,67 @@
 @section('title', $customer->name)
 
 @section('content')
-<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-    <div>
-        <h1 class="text-2xl font-bold">{{ $customer->name }}</h1>
-        <p class="mt-1"><x-whatsapp-link :phone="$customer->phone" :url="$customer->whatsappUrl()" /></p>
-    </div>
-    <div class="flex gap-2">
+<x-page-header :title="$customer->name">
+    <x-slot:actions>
         <a href="{{ route('customers.edit', $customer) }}" class="btn-secondary">تعديل</a>
         <a href="{{ route('contracts.create', ['customer_id' => $customer->id]) }}" class="btn-primary">عقد جديد</a>
-    </div>
-</div>
+        <form method="POST" action="{{ route('customers.destroy', $customer) }}" data-confirm="هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع." data-confirm-title="حذف العميل">
+            @csrf @method('DELETE')
+            <button type="submit" class="btn-danger">حذف</button>
+        </form>
+    </x-slot:actions>
+</x-page-header>
 
-<div class="mb-6 grid gap-4 sm:grid-cols-3">
-    <div class="card"><p class="text-sm text-gray-500">إجمالي الديون</p><p class="text-xl font-bold"><x-money :amount="$customer->total_debt" /></p></div>
-    <div class="card"><p class="text-sm text-gray-500">المدفوع</p><p class="text-xl font-bold text-green-600"><x-money :amount="$customer->total_paid" /></p></div>
-    <div class="card"><p class="text-sm text-gray-500">المتبقي</p><p class="text-xl font-bold text-red-600"><x-money :amount="$customer->remaining_balance" /></p></div>
+<p class="-mt-4 mb-8"><x-whatsapp-link :phone="$customer->phone" :url="$customer->whatsappUrl()" /></p>
+
+<div class="mb-8 grid gap-4 sm:grid-cols-3">
+    <x-stat-card label="إجمالي الديون"><x-money :amount="$customer->total_debt" /></x-stat-card>
+    <x-stat-card label="المدفوع" accent><span class="text-emerald-600"><x-money :amount="$customer->total_paid" /></span></x-stat-card>
+    <x-stat-card label="المتبقي"><span class="text-red-600"><x-money :amount="$customer->remaining_balance" /></span></x-stat-card>
 </div>
 
 @if ($customer->email || $customer->national_id || $customer->address)
 <div class="card mb-6">
-    <h2 class="mb-3 font-semibold">بيانات إضافية</h2>
-    <dl class="grid gap-2 text-sm sm:grid-cols-2">
-        @if ($customer->email)<div><dt class="text-gray-500">البريد</dt><dd>{{ $customer->email }}</dd></div>@endif
-        @if ($customer->national_id)<div><dt class="text-gray-500">الهوية</dt><dd>{{ $customer->national_id }}</dd></div>@endif
-        @if ($customer->address)<div class="sm:col-span-2"><dt class="text-gray-500">العنوان</dt><dd>{{ $customer->address }}</dd></div>@endif
+    <h2 class="section-title mb-4">بيانات إضافية</h2>
+    <dl class="grid gap-4 text-sm sm:grid-cols-2">
+        @if ($customer->email)<div class="rounded-xl bg-gray-50 p-3 dark:bg-surface-900/50"><dt class="text-xs font-medium text-gray-500">البريد</dt><dd class="mt-1 font-semibold">{{ $customer->email }}</dd></div>@endif
+        @if ($customer->national_id)<div class="rounded-xl bg-gray-50 p-3 dark:bg-surface-900/50"><dt class="text-xs font-medium text-gray-500">الهوية</dt><dd class="mt-1 font-semibold">{{ $customer->national_id }}</dd></div>@endif
+        @if ($customer->address)<div class="rounded-xl bg-gray-50 p-3 sm:col-span-2 dark:bg-surface-900/50"><dt class="text-xs font-medium text-gray-500">العنوان</dt><dd class="mt-1 font-semibold">{{ $customer->address }}</dd></div>@endif
     </dl>
 </div>
 @endif
 
 <div class="card mb-6">
-    <h2 class="mb-4 font-semibold">العقود</h2>
-    @forelse ($customer->contracts as $contract)
-        <div class="flex items-center justify-between border-b py-3 last:border-0 dark:border-gray-700">
-            <div>
-                <a href="{{ route('contracts.show', $contract) }}" class="font-medium hover:text-primary-600">{{ $contract->title }}</a>
-                <p class="text-xs text-gray-500">{{ $contract->contract_number }}</p>
+    <h2 class="section-title mb-4">العقود</h2>
+    <div class="divide-y divide-gray-100 dark:divide-gray-700/80">
+        @forelse ($customer->contracts as $contract)
+            <div class="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+                <div class="min-w-0">
+                    <a href="{{ route('contracts.show', $contract) }}" class="link-primary">{{ $contract->title }}</a>
+                    <p class="mt-0.5 text-xs text-gray-500">{{ $contract->contract_number }}</p>
+                </div>
+                <div class="text-left">
+                    <x-status-badge :color="$contract->status->color()">{{ $contract->status->label() }}</x-status-badge>
+                    <p class="mt-1 text-sm font-semibold"><x-money :amount="$contract->remaining_balance" /></p>
+                </div>
             </div>
-            <div class="text-left">
-                <x-status-badge :color="$contract->status->color()">{{ $contract->status->label() }}</x-status-badge>
-                <p class="mt-1 text-sm"><x-money :amount="$contract->remaining_balance" /></p>
-            </div>
-        </div>
-    @empty
-        <p class="text-sm text-gray-500">لا توجد عقود</p>
-    @endforelse
+        @empty
+            <x-empty-state title="لا توجد عقود" />
+        @endforelse
+    </div>
 </div>
 
 <div class="card">
-    <h2 class="mb-4 font-semibold">آخر المدفوعات</h2>
-    @forelse ($customer->payments as $payment)
-        <div class="flex justify-between border-b py-2 last:border-0 dark:border-gray-700">
-            <a href="{{ route('payments.show', $payment) }}" class="hover:text-primary-600">{{ $payment->payment_date->format('Y/m/d') }}</a>
-            <x-money :amount="$payment->amount" />
-        </div>
-    @empty
-        <p class="text-sm text-gray-500">لا توجد مدفوعات</p>
-    @endforelse
+    <h2 class="section-title mb-4">آخر المدفوعات</h2>
+    <div class="divide-y divide-gray-100 dark:divide-gray-700/80">
+        @forelse ($customer->payments as $payment)
+            <div class="flex justify-between py-3 first:pt-0 last:pb-0">
+                <a href="{{ route('payments.show', $payment) }}" class="link-primary">{{ $payment->payment_date->format('Y/m/d') }}</a>
+                <x-money :amount="$payment->amount" class="font-semibold" />
+            </div>
+        @empty
+            <x-empty-state title="لا توجد مدفوعات" />
+        @endforelse
+    </div>
 </div>
 @endsection

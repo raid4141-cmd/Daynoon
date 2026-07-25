@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
+use App\Support\ListQuery;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
-use App\Models\Customer;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,9 +16,13 @@ class CustomerController extends Controller
 {
     public function index(Request $request): View
     {
-        $customers = Customer::search($request->q)
-            ->withCount('contracts')
-            ->latest()
+        $query = Customer::search($request->q)->withCount('contracts');
+
+        if ($request->filled('active')) {
+            $query->where('is_active', $request->boolean('active'));
+        }
+
+        $customers = ListQuery::sort($query, $request, ['name', 'created_at', 'phone', 'contracts_count'])
             ->paginate(15)
             ->withQueryString();
 

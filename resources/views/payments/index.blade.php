@@ -2,50 +2,62 @@
 
 @section('title', 'المدفوعات')
 
+@section('fab')
+    <a href="{{ route('payments.create') }}" class="fab" title="تسجيل دفعة" aria-label="تسجيل دفعة">
+        <svg class="mx-auto h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    </a>
+@endsection
+
 @section('content')
-<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-        <h1 class="text-2xl font-bold">المدفوعات</h1>
-        <p class="text-sm text-gray-500">سجل جميع المدفوعات</p>
-    </div>
-    <a href="{{ route('payments.create') }}" class="btn-primary">تسجيل دفعة</a>
-</div>
+<x-page-header title="المدفوعات" subtitle="سجل جميع المدفوعات والتحصيلات">
+    <x-slot:actions><a href="{{ route('payments.create') }}" class="btn-primary">تسجيل دفعة</a></x-slot:actions>
+</x-page-header>
 
-<form method="GET" class="mb-4">
-    <div class="flex gap-2">
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="بحث..." class="form-input max-w-md">
-        <button type="submit" class="btn-secondary">بحث</button>
-    </div>
-</form>
+<x-list-toolbar :filterKeys="['q', 'method', 'from', 'to', 'sort', 'dir']" results="{{ $payments->total() }} نتيجة">
+    <x-slot:filters>
+        <div>
+            <label class="form-label">الطريقة</label>
+            <select name="method" class="form-input">
+                <option value="">الكل</option>
+                @foreach (\App\Enums\PaymentMethod::cases() as $method)
+                    <option value="{{ $method->value }}" @selected(request('method') === $method->value)>{{ $method->label() }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div><label class="form-label">من</label><input type="date" name="from" value="{{ request('from') }}" class="form-input"></div>
+        <div><label class="form-label">إلى</label><input type="date" name="to" value="{{ request('to') }}" class="form-input"></div>
+    </x-slot:filters>
+</x-list-toolbar>
 
-<div class="card overflow-x-auto p-0">
-    <table class="w-full text-sm">
-        <thead class="border-b bg-gray-50 dark:border-gray-700 dark:bg-gray-900/50">
-            <tr>
-                <th class="px-4 py-3 text-right">التاريخ</th>
-                <th class="px-4 py-3 text-right">العميل</th>
-                <th class="px-4 py-3 text-right">العقد</th>
-                <th class="px-4 py-3 text-right">المبلغ</th>
-                <th class="px-4 py-3 text-right">الطريقة</th>
-                <th class="px-4 py-3 text-right">إجراءات</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y dark:divide-gray-700">
-            @forelse ($payments as $payment)
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                    <td class="px-4 py-3">{{ $payment->payment_date->format('Y/m/d') }}</td>
-                    <td class="px-4 py-3"><a href="{{ route('customers.show', $payment->customer) }}" class="hover:text-primary-600">{{ $payment->customer->name }}</a></td>
-                    <td class="px-4 py-3"><a href="{{ route('contracts.show', $payment->contract) }}" class="hover:text-primary-600">{{ $payment->contract->contract_number }}</a></td>
-                    <td class="px-4 py-3"><x-money :amount="$payment->amount" class="text-green-600" /></td>
-                    <td class="px-4 py-3">{{ $payment->payment_method->label() }}</td>
-                    <td class="px-4 py-3"><a href="{{ route('payments.show', $payment) }}" class="text-primary-600 hover:underline">عرض</a></td>
+<div class="data-table-wrap">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead class="data-table-head">
+                <tr>
+                    <x-sort-th column="payment_date" label="التاريخ" />
+                    <th class="data-table-th">العميل</th>
+                    <th class="data-table-th">العقد</th>
+                    <x-sort-th column="amount" label="المبلغ" />
+                    <th class="data-table-th">الطريقة</th>
+                    <th class="data-table-th">إجراءات</th>
                 </tr>
-            @empty
-                <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">لا توجد مدفوعات</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse ($payments as $payment)
+                    <tr class="data-table-row">
+                        <td class="data-table-td">{{ $payment->payment_date->format('Y/m/d') }}</td>
+                        <td class="data-table-td"><a href="{{ route('customers.show', $payment->customer) }}" class="link-primary">{{ $payment->customer->name }}</a></td>
+                        <td class="data-table-td"><a href="{{ route('contracts.show', $payment->contract) }}" class="link-primary">{{ $payment->contract->contract_number }}</a></td>
+                        <td class="data-table-td"><x-money :amount="$payment->amount" class="font-semibold text-mint-600" /></td>
+                        <td class="data-table-td">{{ $payment->payment_method->label() }}</td>
+                        <td class="data-table-td"><a href="{{ route('payments.show', $payment) }}" class="link-primary text-sm">عرض</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6"><x-empty-state title="لا توجد مدفوعات" message="سجّل أول دفعة لبدء متابعة التحصيل."><x-slot:action><a href="{{ route('payments.create') }}" class="btn-primary">تسجيل دفعة</a></x-slot:action></x-empty-state></td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
-
-<div class="mt-4">{{ $payments->links() }}</div>
+<div class="mt-8">{{ $payments->links() }}</div>
 @endsection
